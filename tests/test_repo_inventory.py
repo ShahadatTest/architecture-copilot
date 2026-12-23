@@ -36,6 +36,14 @@ def evidence_paths(inventory, key):
 
 
 class RepositoryInventoryTests(unittest.TestCase):
+    def test_pytest_configuration_names_are_test_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = {"pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml"}
+            for name in names | {"pytest.ini.bak", "pyproject.toml"}:
+                write_file(root, name)
+            self.assertEqual(evidence_paths(repo_inventory.build_inventory(root), "tests"), names)
+
     def test_detects_repository_architecture_evidence(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
